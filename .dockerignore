@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.vite/
+.git/
+.tools/
+artifacts/
+logs/
+*.log
+Dockerfile*
+docker-compose*.yml
+docker-compose*.yaml

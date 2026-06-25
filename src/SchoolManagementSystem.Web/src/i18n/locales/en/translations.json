@@ -1,0 +1,232 @@
+{
+  "app": {
+    "name": "School Management System"
+  },
+  "common": {
+    "actions": "Actions",
+    "active": "Active",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "inactive": "Inactive",
+    "noDescription": "No description",
+    "none": "None",
+    "notAssigned": "Not assigned",
+    "readOnly": "Read only",
+    "refresh": "Refresh",
+    "searchHere": "Search here...",
+    "userAdmin": "User Admin"
+  },
+  "search": {
+    "noResult": "No Result Found",
+    "popular": "Popular search",
+    "result": "Search Result"
+  },
+  "auth": {
+    "contactAdministrator": "Contact administrator",
+    "forgotPassword": "Forgot Password?",
+    "loginFailed": "Login failed",
+    "needAccess": "Need access?",
+    "or": "OR",
+    "pageTitle": "Login",
+    "password": "Password",
+    "passwordPlaceholder": "Enter Password",
+    "privacyNotice": "Privacy Notice",
+    "rememberMe": "Remember me",
+    "required": "This field is required",
+    "signIn": "Sign In",
+    "subtitle": "Sign in to manage daily operations",
+    "terms": "Term of service",
+    "username": "Username",
+    "usernamePlaceholder": "Enter school email"
+  },
+  "dashboard": {
+    "academicYear": "Academic year {{year}}",
+    "alerts": {
+      "missingTables": "School data tables are not present in the database.",
+      "noActiveStudents": "No active students were found in the read model.",
+      "plannedThresholds": "Operations are running within planned thresholds.",
+      "title": "Alerts"
+    },
+    "courseCapacity": "Course Capacity",
+    "enrolled": "{{count}} enrolled",
+    "metrics": {
+      "activestudents": "Active Students",
+      "courses": "Courses",
+      "enrollments": "Enrollments",
+      "staff": "Staff"
+    },
+    "noStudents": "No students found",
+    "pageTitle": "School Operations",
+    "readModel": "Read model",
+    "searchStudents": "Search students",
+    "seats": "{{count}} seats",
+    "student": "Student",
+    "students": "Students",
+    "table": {
+      "enrollment": "Enrollment",
+      "grade": "Grade",
+      "guardian": "Guardian",
+      "status": "Status",
+      "student": "Student"
+    },
+    "thisTerm": "+{{value}}% this term"
+  },
+  "users": {
+    "activeIdentityRecord": "Active identity record",
+    "addUser": "Add User",
+    "all": "All",
+    "confirmDelete": "Delete {{email}}?",
+    "errors": {
+      "delete": "You do not have permission to delete users.",
+      "modify": "You do not have permission to modify users.",
+      "passwordRequired": "Password is required for new users.",
+      "selectRole": "Select at least one role."
+    },
+    "export": "Export",
+    "fields": {
+      "displayName": "Display Name",
+      "email": "Email",
+      "newPassword": "New Password",
+      "password": "Password",
+      "roles": "Roles",
+      "status": "Status"
+    },
+    "loading": "Loading users",
+    "messages": {
+      "created": "User created.",
+      "deleted": "User deleted.",
+      "statusUpdated": "User status updated.",
+      "updated": "User updated."
+    },
+    "noUsers": "No users found",
+    "print": "Print",
+    "printSummary": "{{count}} users, {{active}} active",
+    "saveUser": "Save User",
+    "shownSummary": "{{shown}} shown from {{total}} total",
+    "table": {
+      "roles": "Roles",
+      "stat": "Stat",
+      "status": "Status",
+      "user": "User"
+    },
+    "tableTitle": "Users Table",
+    "title": "Users",
+    "updateUser": "Update User"
+  },
+  "roles": {
+    "addRole": "Add Role",
+    "confirmDelete": "Delete {{name}}?",
+    "errors": {
+      "delete": "You do not have permission to delete roles.",
+      "modify": "You do not have permission to modify roles and permissions.",
+      "protected": "The Administrator role is protected and cannot be edited."
+    },
+    "fields": {
+      "description": "Description",
+      "name": "Role Name",
+      "permissions": "Permissions"
+    },
+    "loading": "Loading roles",
+    "messages": {
+      "created": "Role created.",
+      "deleted": "Role deleted.",
+      "updated": "Role updated."
+    },
+    "noPermissionCatalog": "No permission catalog available",
+    "noRoles": "No roles found",
+    "permissionClaimSet": "Permission claim set",
+    "protected": "Protected",
+    "saveRole": "Save Role",
+    "selectedPermissions": "{{count}} selected",
+    "table": {
+      "permissions": "Permissions",
+      "role": "Role",
+      "users": "Users"
+    },
+    "title": "Roles",
+    "updateRole": "Update Role"
+  },
+  "studentChat": {
+    "currentStudent": "Student",
+    "loading": "Loading students",
+    "loadingConversation": "Loading conversation",
+    "messagePlaceholder": "Write a message",
+    "noConversation": "No conversation",
+    "noMessages": "No messages yet",
+    "noStudents": "No students found",
+    "new": "New",
+    "offline": "Offline",
+    "online": "Online",
+    "notifications": {
+      "newMessage": "New message from {{name}}"
+    },
+    "searchStudents": "Search students",
+    "scrollDown": "Scroll down",
+    "send": "Send",
+    "sending": "Sending",
+    "subtitle": "Student conversations",
+    "title": "Chat Log",
+    "unread": "{{count}} unread",
+    "you": "You",
+    "errors": {
+      "connect": "Chat connection failed",
+      "loadConversation": "Unable to load conversation",
+      "loadStudents": "Unable to load students",
+      "send": "Unable to send message"
+    }
+  },
+  "nav": {
+    "dashboards": {
+      "academicManagement": "Academic Management",
+      "admissionManagement": "Admission Management",
+      "assignmentManagement": "Assignment Management",
+      "assetManagement": "Asset Management",
+      "attendanceManagement": "Attendance Management",
+      "communicationManagement": "Communication",
+      "dashboards": "School",
+      "education": "Education",
+      "educationCommunication": "Communication",
+      "educationFinance": "Finance",
+      "educationLearning": "Learning",
+      "educationPeople": "People",
+      "educationStructure": "Structure",
+      "educationTransport": "Transport",
+      "examinationManagement": "Examination Management",
+      "feeManagement": "Fee Management",
+      "home": "Operations",
+      "libraryManagement": "Library Management",
+      "noticeEventManagement": "Notice & Event Management",
+      "procurementManagement": "Procurement Management",
+      "reportAnalytics": "Report & Analytics",
+      "staffManagement": "Staff Management",
+      "studentChat": "Chat Log",
+      "studentManagement": "Student Management",
+      "transportManagement": "Transport Management"
+    },
+    "settings": {
+      "appearance": "Appearance",
+      "general": "General",
+      "settings": "Settings"
+    },
+    "student": {
+      "assignments": "Homework / Assignments",
+      "attendance": "Attendance Tracking",
+      "classes": "My Classes & Timetable",
+      "dashboard": "Dashboard",
+      "documents": "Documents & Certificates",
+      "exams": "Exams & Results",
+      "fees": "Fee Status & Payments",
+      "library": "Library Services",
+      "notices": "Notices & Events",
+      "profile": "My Profile",
+      "transport": "Transport Info"
+    },
+    "userAdmin": {
+      "roles": "Roles",
+      "userAdmin": "User Admin",
+      "users": "Users"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+# Build output
+bin/
+obj/
+dist/
+publish/
+artifacts/
+
+# Frontend dependencies and generated output
+node_modules/
+*.tsbuildinfo
+
+# Local runtime/tooling
+.tools/
+
+# Tool project build output
+/tools/**/bin/
+/tools/**/obj/
+
+# Logs and temporary files
+logs/
+*.log
+api-run.*.log
+worker-run.*.log
+
+# User/machine-specific IDE files
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Environment/secrets
+.env
+.env.*
+appsettings.Local.json
+appsettings.*.Local.json
+
+# OS files
+Thumbs.db
+Desktop.ini

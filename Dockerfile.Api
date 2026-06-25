@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY SchoolManagementSystem.slnx ./
+COPY src/SchoolManagementSystem.Api/SchoolManagementSystem.Api.csproj src/SchoolManagementSystem.Api/
+COPY src/SchoolManagementSystem.Application/SchoolManagementSystem.Application.csproj src/SchoolManagementSystem.Application/
+COPY src/SchoolManagementSystem.Contracts/SchoolManagementSystem.Contracts.csproj src/SchoolManagementSystem.Contracts/
+COPY src/SchoolManagementSystem.Domain/SchoolManagementSystem.Domain.csproj src/SchoolManagementSystem.Domain/
+COPY src/SchoolManagementSystem.Infrastructure/SchoolManagementSystem.Infrastructure.csproj src/SchoolManagementSystem.Infrastructure/
+COPY src/SchoolManagementSystem.Contracts/Protos/ src/SchoolManagementSystem.Contracts/Protos/
+
+RUN dotnet restore src/SchoolManagementSystem.Api/SchoolManagementSystem.Api.csproj
+
+COPY src/ ./src/
+RUN dotnet publish src/SchoolManagementSystem.Api/SchoolManagementSystem.Api.csproj \
+    --configuration Release \
+    --no-restore \
+    --output /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "SchoolManagementSystem.Api.dll"]

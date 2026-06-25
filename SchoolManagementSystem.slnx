@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SchoolManagementSystem.Api/SchoolManagementSystem.Api.csproj" />
+    <Project Path="src/SchoolManagementSystem.Application/SchoolManagementSystem.Application.csproj" />
+    <Project Path="src/SchoolManagementSystem.Contracts/SchoolManagementSystem.Contracts.csproj" />
+    <Project Path="src/SchoolManagementSystem.Domain/SchoolManagementSystem.Domain.csproj" />
+    <Project Path="src/SchoolManagementSystem.Infrastructure/SchoolManagementSystem.Infrastructure.csproj" />
+    <Project Path="src/SchoolManagementSystem.StudentService/SchoolManagementSystem.StudentService.csproj" />
+    <Project Path="src/SchoolManagementSystem.Worker/SchoolManagementSystem.Worker.csproj" />
+  </Folder>
+</Solution>

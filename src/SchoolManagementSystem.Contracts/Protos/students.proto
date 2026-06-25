@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+option csharp_namespace = "SchoolManagementSystem.Contracts.Students";
+
+package school.students.v1;
+
+service StudentsGrpc {
+  rpc SearchStudents (SearchStudentsRequest) returns (SearchStudentsReply);
+  rpc GetStudentById (GetStudentByIdRequest) returns (StudentReply);
+}
+
+message SearchStudentsRequest {
+  string search = 1;
+  string grade_level = 2;
+}
+
+message GetStudentByIdRequest {
+  int32 id = 1;
+}
+
+message SearchStudentsReply {
+  repeated StudentReply students = 1;
+}
+
+message StudentReply {
+  int32 id = 1;
+  string student_number = 2;
+  string first_name = 3;
+  string last_name = 4;
+  string full_name = 5;
+  string grade_level = 6;
+  string status = 7;
+  string enrollment_date = 8;
+  string guardian_email = 9;
+  string guardian_phone = 10;
+}

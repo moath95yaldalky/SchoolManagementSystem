@@ -1,0 +1,79 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: school-management-system-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.Api
+    image: school-management-system-api:latest
+    container_name: school-management-system-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__SchoolWriteConnection: Host=host.docker.internal;Port=5432;Database=SchoolManagementSystemDB;Username=postgres;Password=postgres;Include Error Detail=true;Application Name=SchoolManagementSystem.Api.Write.Container;
+      ConnectionStrings__SchoolReadConnection: Host=host.docker.internal;Port=5432;Database=SchoolManagementSystemDB;Username=postgres;Password=postgres;Include Error Detail=true;Application Name=SchoolManagementSystem.Api.Read.Container;
+      ConnectionStrings__SchoolLogConnection: Host=host.docker.internal;Port=5432;Database=SchoolManagementSystemLOGDB;Username=postgres;Password=postgres;Include Error Detail=true;Application Name=SchoolManagementSystem.Api.Log.Container;
+      ConnectionStrings__Redis: redis:6379
+      Cache__ImageCacheMinutes: 360
+      Grpc__StudentServiceAddress: http://student-service:8080
+    depends_on:
+      redis:
+        condition: service_healthy
+      student-service:
+        condition: service_started
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "${API_HTTP_PORT:-8081}:8080"
+
+  student-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.StudentService
+    image: school-management-system-student-service:latest
+    container_name: school-management-system-student-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Grpc__Port: 8080
+      Health__Port: 8081
+      ConnectionStrings__SchoolWriteConnection: Host=host.docker.internal;Port=5432;Database=SchoolManagementSystemDB;Username=postgres;Password=postgres;Include Error Detail=true;Application Name=SchoolManagementSystem.StudentService.Write.Container;
+      ConnectionStrings__SchoolReadConnection: Host=host.docker.internal;Port=5432;Database=SchoolManagementSystemDB;Username=postgres;Password=postgres;Include Error Detail=true;Application Name=SchoolManagementSystem.StudentService.Read.Container;
+      ConnectionStrings__SchoolLogConnection: Host=host.docker.internal;Port=5432;Database=SchoolManagementSystemLOGDB;Username=postgres;Password=postgres;Include Error Detail=true;Application Name=SchoolManagementSystem.StudentService.Log.Container;
+      ConnectionStrings__Redis: redis:6379
+      Cache__ImageCacheMinutes: 360
+    depends_on:
+      redis:
+        condition: service_healthy
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "${STUDENT_SERVICE_GRPC_PORT:-8082}:8080"
+      - "${STUDENT_SERVICE_HEALTH_PORT:-8083}:8081"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.Web
+      args:
+        VITE_API_BASE_URL: "${API_PUBLIC_URL:-http://localhost:8081}"
+    image: school-management-system-web:latest
+    container_name: school-management-system-web
+    depends_on:
+      - api
+    ports:
+      - "${WEB_HTTP_PORT:-8080}:80"
+
+volumes:
+  redis-data:
