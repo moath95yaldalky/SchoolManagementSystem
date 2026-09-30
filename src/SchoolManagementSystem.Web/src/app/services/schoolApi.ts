@@ -590,6 +590,37 @@ export interface EducationActivityDto {
   createdAt: string;
 }
 
+export interface WorkflowHistoryDto {
+  id: number;
+  fromStatus?: string;
+  toStatus: string;
+  action: string;
+  actor?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface WorkflowInstanceDto {
+  id: number;
+  workflowKey: string;
+  workflowDefinitionId?: number;
+  workflowDefinitionName?: string;
+  module: string;
+  entityType: string;
+  entityId?: number;
+  currentStepId?: number;
+  currentStepCode?: string;
+  title: string;
+  status: string;
+  requestedBy?: string;
+  assignedTo?: string;
+  createdAt: string;
+  updatedAt: string;
+  dueAt?: string;
+  completedAt?: string;
+  history: WorkflowHistoryDto[];
+}
+
 export interface EducationReferenceDataDto {
   academicYears: AcademicYearDto[];
   rooms: RoomDto[];
@@ -625,6 +656,7 @@ export interface EducationReferenceDataDto {
   procurementRequests: ProcurementRequestDto[];
   purchaseOrders: PurchaseOrderDto[];
   purchaseOrderItems: PurchaseOrderItemDto[];
+  workflows: WorkflowInstanceDto[];
   activities: EducationActivityDto[];
 }
 
@@ -1006,6 +1038,29 @@ export interface UpdateNoticeStatusPayload {
   status: string;
 }
 
+export interface CreateWorkflowPayload {
+  workflowDefinitionKey?: string;
+  workflowKey?: string;
+  module: string;
+  entityType: string;
+  entityId?: number;
+  title: string;
+  status?: string;
+  requestedBy?: string;
+  assignedTo?: string;
+  dueAt?: string;
+  notes?: string;
+}
+
+export interface TransitionWorkflowPayload {
+  action: string;
+  status?: string;
+  actor?: string;
+  assignedTo?: string;
+  notes?: string;
+  dueAt?: string;
+}
+
 export async function getDashboard() {
   const response = await axios.get<DashboardViewModel>("/api/dashboard");
   return response.data;
@@ -1013,6 +1068,21 @@ export async function getDashboard() {
 
 export async function getEducationReferenceData() {
   const response = await axios.get<EducationReferenceDataDto>("/api/education/reference-data");
+  return response.data;
+}
+
+export async function getWorkflows() {
+  const response = await axios.get<WorkflowInstanceDto[]>("/api/education/workflows");
+  return response.data;
+}
+
+export async function createWorkflow(payload: CreateWorkflowPayload) {
+  const response = await axios.post<WorkflowInstanceDto>("/api/education/workflows", payload);
+  return response.data;
+}
+
+export async function transitionWorkflow(id: number, payload: TransitionWorkflowPayload) {
+  const response = await axios.patch<WorkflowInstanceDto>(`/api/education/workflows/${id}/transition`, payload);
   return response.data;
 }
 

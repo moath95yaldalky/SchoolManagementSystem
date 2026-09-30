@@ -535,6 +535,17 @@ public sealed class EducationService(
                 item.LineTotal))
             .ToListAsync(cancellationToken);
 
+        var workflows = (await readDbContext.WorkflowInstances
+            .Include(item => item.Definition)
+            .Include(item => item.CurrentStep)
+            .Include(item => item.History)
+            .OrderByDescending(item => item.UpdatedAt)
+            .ThenByDescending(item => item.CreatedAt)
+            .Take(80)
+            .ToListAsync(cancellationToken))
+            .Select(MapWorkflowInstance)
+            .ToList();
+
         var activities = await readDbContext.EducationActivities
             .OrderByDescending(item => item.CreatedAt)
             .Take(40)
@@ -584,6 +595,7 @@ public sealed class EducationService(
             procurementRequests,
             purchaseOrders,
             purchaseOrderItems,
+            workflows,
             activities);
     }
 
@@ -1693,6 +1705,16 @@ public sealed class EducationService(
             assignment.Title,
             $"{StudentName(student)} - {submission.Status}",
             cancellationToken);
+        await UpsertWorkflowFromActivityAsync(
+            "Assignment Management",
+            existingSubmission is null ? "Submitted" : "Submission Updated",
+            nameof(Assignment),
+            assignment.Id,
+            assignment.Title,
+            $"status: {submission.Status}; student: {StudentName(student)}",
+            DateTimeOffset.UtcNow,
+            cancellationToken);
+        await writeDbContext.SaveChangesAsync(cancellationToken);
 
         return MapAssignmentSubmission(
             await writeDbContext.AssignmentSubmissions
@@ -1943,6 +1965,16 @@ public sealed class EducationService(
             asset.Name,
             $"{assignment.AssigneeType}: {assignment.AssignedTo}",
             cancellationToken);
+        await UpsertWorkflowFromActivityAsync(
+            "Asset Management",
+            "Assigned",
+            nameof(Asset),
+            asset.Id,
+            asset.Name,
+            $"status: Assigned; {assignment.AssigneeType}: {assignment.AssignedTo}",
+            DateTimeOffset.UtcNow,
+            cancellationToken);
+        await writeDbContext.SaveChangesAsync(cancellationToken);
         return MapAssetAssignment(
             await writeDbContext.AssetAssignments
                 .Include(item => item.Asset)
@@ -1990,6 +2022,16 @@ public sealed class EducationService(
             asset.Name,
             $"{maintenance.Priority}, {maintenance.Status}",
             cancellationToken);
+        await UpsertWorkflowFromActivityAsync(
+            "Asset Management",
+            "Maintenance Recorded",
+            nameof(Asset),
+            asset.Id,
+            asset.Name,
+            $"status: {asset.Status}; {maintenance.Priority}, {maintenance.Status}",
+            DateTimeOffset.UtcNow,
+            cancellationToken);
+        await writeDbContext.SaveChangesAsync(cancellationToken);
         return MapAssetMaintenance(
             await writeDbContext.AssetMaintenanceRecords
                 .Include(item => item.Asset)
@@ -2175,6 +2217,16 @@ public sealed class EducationService(
             order.OrderNumber,
             $"{vendor.Name}, {order.Status}",
             cancellationToken);
+        await UpsertWorkflowFromActivityAsync(
+            "Procurement Management",
+            "Purchase Order Created",
+            nameof(ProcurementRequest),
+            procurementRequest.Id,
+            procurementRequest.Title,
+            $"status: {procurementRequest.Status}; order: {order.OrderNumber}",
+            DateTimeOffset.UtcNow,
+            cancellationToken);
+        await writeDbContext.SaveChangesAsync(cancellationToken);
 
         return MapPurchaseOrder(
             await writeDbContext.PurchaseOrders
@@ -2221,6 +2273,142 @@ public sealed class EducationService(
                 .SingleAsync(row => row.Id == item.Id, cancellationToken));
     }
 
+    public async Task<IReadOnlyCollection<WorkflowInstanceDto>> GetWorkflowInstancesAsync(CancellationToken cancellationToken)
+    {
+        var workflows = await readDbContext.WorkflowInstances
+            .Include(item => item.Definition)
+            .Include(item => item.CurrentStep)
+            .Include(item => item.History)
+            .OrderByDescending(item => item.UpdatedAt)
+            .ThenByDescending(item => item.CreatedAt)
+            .Take(120)
+            .ToListAsync(cancellationToken);
+
+        return workflows.Select(MapWorkflowInstance).ToList();
+    }
+
+    public async Task<WorkflowInstanceDto> GetWorkflowInstanceAsync(int id, CancellationToken cancellationToken)
+    {
+        var workflow = await readDbContext.WorkflowInstances
+            .Include(item => item.Definition)
+            .Include(item => item.CurrentStep)
+            .Include(item => item.History)
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken)
+            ?? throw new InvalidOperationException($"Workflow instance '{id}' was not found.");
+
+        return MapWorkflowInstance(workflow);
+    }
+
+    public async Task<WorkflowInstanceDto> CreateWorkflowAsync(CreateWorkflowRequest request, CancellationToken cancellationToken)
+    {
+        var definition = await ResolveWorkflowDefinitionAsync(
+            request.WorkflowDefinitionKey,
+            request.Module,
+            request.EntityType,
+            cancellationToken);
+        var module = TrimOrNull(request.Module) ?? definition?.Module ?? throw new InvalidOperationException("Workflow module is required.");
+        var entityType = TrimOrNull(request.EntityType) ?? definition?.EntityType ?? "Workflow";
+        var title = Required(request.Title, "Workflow title");
+        var status = TrimOrNull(request.Status)
+            ?? definition?.Steps.FirstOrDefault(item => item.IsStart)?.Name
+            ?? "Open";
+        var currentStep = definition is null ? null : ResolveWorkflowStep(definition, status);
+        if (currentStep is not null)
+        {
+            status = currentStep.Name;
+        }
+
+        var workflowKey = TrimOrNull(request.WorkflowKey)
+            ?? BuildWorkflowKey(definition?.Key ?? module, entityType, request.EntityId);
+        if (await writeDbContext.WorkflowInstances.AnyAsync(item => item.WorkflowKey == workflowKey, cancellationToken))
+        {
+            throw new InvalidOperationException($"Workflow '{workflowKey}' already exists.");
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var workflow = new WorkflowInstance
+        {
+            Definition = definition,
+            WorkflowDefinitionId = definition?.Id,
+            WorkflowKey = workflowKey,
+            Module = module,
+            EntityType = entityType,
+            EntityId = request.EntityId,
+            CurrentStep = currentStep,
+            CurrentStepId = currentStep?.Id,
+            Title = title,
+            Status = status,
+            RequestedBy = TrimOrNull(request.RequestedBy),
+            AssignedTo = TrimOrNull(request.AssignedTo),
+            CreatedAt = now,
+            UpdatedAt = now,
+            DueAt = request.DueAt,
+            CompletedAt = currentStep?.IsTerminal == true ? now : null
+        };
+
+        workflow.History.Add(new WorkflowHistory
+        {
+            Instance = workflow,
+            ToStatus = status,
+            Action = "Created",
+            Actor = workflow.RequestedBy,
+            Notes = TrimOrNull(request.Notes),
+            CreatedAt = now
+        });
+
+        writeDbContext.WorkflowInstances.Add(workflow);
+        await writeDbContext.SaveChangesAsync(cancellationToken);
+        return await ReloadWorkflowAsync(workflow.Id, cancellationToken);
+    }
+
+    public async Task<WorkflowInstanceDto> TransitionWorkflowAsync(int id, TransitionWorkflowRequest request, CancellationToken cancellationToken)
+    {
+        var workflow = await writeDbContext.WorkflowInstances
+            .Include(item => item.Definition)
+                .ThenInclude(item => item!.Steps)
+            .Include(item => item.Definition)
+                .ThenInclude(item => item!.Transitions)
+                    .ThenInclude(item => item.FromStep)
+            .Include(item => item.Definition)
+                .ThenInclude(item => item!.Transitions)
+                    .ThenInclude(item => item.ToStep)
+            .Include(item => item.CurrentStep)
+            .Include(item => item.History)
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken)
+            ?? throw new InvalidOperationException($"Workflow instance '{id}' was not found.");
+
+        var action = Required(request.Action ?? request.Status, "Workflow action");
+        var previousStatus = workflow.Status;
+        var nextStep = ResolveTransitionStep(workflow, action, request.Status);
+        var nextStatus = TrimOrNull(request.Status) ?? nextStep?.Name ?? action;
+        if (nextStep is not null)
+        {
+            nextStatus = nextStep.Name;
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        workflow.Status = nextStatus;
+        workflow.CurrentStep = nextStep ?? workflow.CurrentStep;
+        workflow.CurrentStepId = nextStep?.Id ?? workflow.CurrentStepId;
+        workflow.AssignedTo = TrimOrNull(request.AssignedTo) ?? workflow.AssignedTo;
+        workflow.DueAt = request.DueAt ?? workflow.DueAt;
+        workflow.UpdatedAt = now;
+        workflow.CompletedAt = nextStep?.IsTerminal == true ? now : workflow.CompletedAt;
+        workflow.History.Add(new WorkflowHistory
+        {
+            Instance = workflow,
+            FromStatus = previousStatus,
+            ToStatus = nextStatus,
+            Action = action,
+            Actor = TrimOrNull(request.Actor),
+            Notes = TrimOrNull(request.Notes),
+            CreatedAt = now
+        });
+
+        await writeDbContext.SaveChangesAsync(cancellationToken);
+        return await ReloadWorkflowAsync(workflow.Id, cancellationToken);
+    }
+
     private async Task RecordActivityAsync(
         string module,
         string action,
@@ -2230,6 +2418,7 @@ public sealed class EducationService(
         string? details,
         CancellationToken cancellationToken)
     {
+        var now = DateTimeOffset.UtcNow;
         writeDbContext.EducationActivities.Add(new EducationActivity
         {
             Module = Required(module, "Activity module"),
@@ -2238,10 +2427,229 @@ public sealed class EducationService(
             EntityId = entityId,
             Title = Required(title, "Activity title"),
             Details = TrimOrNull(details),
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt = now
         });
 
+        await UpsertWorkflowFromActivityAsync(module, action, entityType, entityId, title, details, now, cancellationToken);
         await writeDbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task UpsertWorkflowFromActivityAsync(
+        string module,
+        string action,
+        string entityType,
+        int? entityId,
+        string title,
+        string? details,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        if (entityId is null)
+        {
+            return;
+        }
+
+        var definition = await ResolveWorkflowDefinitionAsync(null, module, entityType, cancellationToken);
+        if (definition is null)
+        {
+            return;
+        }
+
+        var workflowKey = BuildWorkflowKey(definition.Key, entityType, entityId);
+        var status = WorkflowStatusFromActivity(definition, action, details);
+        var step = ResolveWorkflowStep(definition, status);
+        if (step is not null)
+        {
+            status = step.Name;
+        }
+
+        var workflow = await writeDbContext.WorkflowInstances
+            .Include(item => item.History)
+            .FirstOrDefaultAsync(item => item.WorkflowKey == workflowKey, cancellationToken);
+
+        if (workflow is null)
+        {
+            workflow = new WorkflowInstance
+            {
+                Definition = definition,
+                WorkflowDefinitionId = definition.Id,
+                WorkflowKey = workflowKey,
+                Module = definition.Module,
+                EntityType = definition.EntityType,
+                EntityId = entityId,
+                CurrentStep = step,
+                CurrentStepId = step?.Id,
+                Title = title,
+                Status = status,
+                RequestedBy = "System",
+                AssignedTo = null,
+                CreatedAt = now,
+                UpdatedAt = now,
+                CompletedAt = step?.IsTerminal == true ? now : null
+            };
+            writeDbContext.WorkflowInstances.Add(workflow);
+        }
+        else
+        {
+            workflow.CurrentStep = step ?? workflow.CurrentStep;
+            workflow.CurrentStepId = step?.Id ?? workflow.CurrentStepId;
+            workflow.Title = title;
+            workflow.Status = status;
+            workflow.UpdatedAt = now;
+            workflow.CompletedAt = step?.IsTerminal == true ? now : workflow.CompletedAt;
+        }
+
+        workflow.History.Add(new WorkflowHistory
+        {
+            Instance = workflow,
+            FromStatus = workflow.History.OrderByDescending(item => item.CreatedAt).FirstOrDefault()?.ToStatus,
+            ToStatus = status,
+            Action = action,
+            Actor = "System",
+            Notes = TrimOrNull(details),
+            CreatedAt = now
+        });
+    }
+
+    private async Task<WorkflowDefinition?> ResolveWorkflowDefinitionAsync(
+        string? workflowDefinitionKey,
+        string? module,
+        string? entityType,
+        CancellationToken cancellationToken)
+    {
+        var query = writeDbContext.WorkflowDefinitions
+            .Include(item => item.Steps)
+            .Include(item => item.Transitions)
+                .ThenInclude(item => item.FromStep)
+            .Include(item => item.Transitions)
+                .ThenInclude(item => item.ToStep)
+            .AsQueryable();
+
+        var key = TrimOrNull(workflowDefinitionKey);
+        if (key is not null)
+        {
+            return await query.FirstOrDefaultAsync(
+                item => item.IsActive && item.Key == key,
+                cancellationToken);
+        }
+
+        var normalizedModule = TrimOrNull(module);
+        var normalizedEntityType = TrimOrNull(entityType);
+        if (normalizedModule is null || normalizedEntityType is null)
+        {
+            return null;
+        }
+
+        return await query.FirstOrDefaultAsync(
+            item => item.IsActive
+                && item.Module == normalizedModule
+                && item.EntityType == normalizedEntityType,
+            cancellationToken);
+    }
+
+    private async Task<WorkflowInstanceDto> ReloadWorkflowAsync(int id, CancellationToken cancellationToken)
+    {
+        var workflow = await readDbContext.WorkflowInstances
+            .Include(item => item.Definition)
+            .Include(item => item.CurrentStep)
+            .Include(item => item.History)
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken)
+            ?? throw new InvalidOperationException($"Workflow instance '{id}' was not found.");
+
+        return MapWorkflowInstance(workflow);
+    }
+
+    private static WorkflowStep? ResolveTransitionStep(WorkflowInstance workflow, string action, string? requestedStatus)
+    {
+        if (workflow.Definition is null)
+        {
+            return null;
+        }
+
+        var status = TrimOrNull(requestedStatus);
+        if (status is not null)
+        {
+            return ResolveWorkflowStep(workflow.Definition, status);
+        }
+
+        var transition = workflow.Definition.Transitions
+            .FirstOrDefault(item =>
+                (item.FromStepId == workflow.CurrentStepId || item.FromStep?.Id == workflow.CurrentStepId)
+                && item.Action.Equals(action, StringComparison.OrdinalIgnoreCase));
+
+        return transition?.ToStep ?? ResolveWorkflowStep(workflow.Definition, action);
+    }
+
+    private static WorkflowStep? ResolveWorkflowStep(WorkflowDefinition definition, string status)
+    {
+        var normalized = status.Trim();
+        return definition.Steps.FirstOrDefault(item =>
+                item.Code.Equals(normalized, StringComparison.OrdinalIgnoreCase) ||
+                item.Name.Equals(normalized, StringComparison.OrdinalIgnoreCase))
+            ?? definition.Steps.FirstOrDefault(item => item.IsStart)
+            ?? definition.Steps.OrderBy(item => item.SortOrder).FirstOrDefault();
+    }
+
+    private static string WorkflowStatusFromActivity(WorkflowDefinition definition, string action, string? details)
+    {
+        var detailStatus = ExtractStatusFromDetails(details);
+        if (detailStatus is not null)
+        {
+            return detailStatus;
+        }
+
+        return action.Trim() switch
+        {
+            "Created" => definition.Steps.FirstOrDefault(item => item.IsStart)?.Name ?? "Open",
+            "Status Updated" => definition.Steps.FirstOrDefault(item => item.IsStart)?.Name ?? "Updated",
+            "Submitted" => "Submitted",
+            "Submission Updated" => "Submitted",
+            "Payment Recorded" => "Partially Paid",
+            "Settled" => "Paid",
+            "Assigned" => "Assigned",
+            "Maintenance Recorded" => "Maintenance",
+            "Purchase Order Created" => "Ordered",
+            "Order Item Added" => "Ordered",
+            "Sent" => "Completed",
+            "Returned" => "Returned",
+            _ => action
+        };
+    }
+
+    private static string? ExtractStatusFromDetails(string? details)
+    {
+        var value = TrimOrNull(details);
+        if (value is null)
+        {
+            return null;
+        }
+
+        const string marker = "status:";
+        var index = value.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        var status = value[(index + marker.Length)..]
+            .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .FirstOrDefault();
+
+        return TrimOrNull(status);
+    }
+
+    private static string BuildWorkflowKey(string scope, string entityType, int? entityId)
+    {
+        var entityPart = entityId?.ToString() ?? Guid.NewGuid().ToString("N");
+        return $"{NormalizeWorkflowKeyPart(scope)}:{NormalizeWorkflowKeyPart(entityType)}:{entityPart}";
+    }
+
+    private static string NormalizeWorkflowKeyPart(string value)
+    {
+        var chars = value.Trim().ToLowerInvariant()
+            .Select(item => char.IsLetterOrDigit(item) ? item : '-')
+            .ToArray();
+        return new string(chars).Trim('-');
     }
 
     private async Task<AcademicYear> RequireAcademicYearAsync(int id, CancellationToken cancellationToken)
@@ -3045,6 +3453,44 @@ public sealed class EducationService(
             item.Quantity,
             item.UnitCost,
             item.LineTotal);
+    }
+
+    private static WorkflowInstanceDto MapWorkflowInstance(WorkflowInstance workflow)
+    {
+        return new WorkflowInstanceDto(
+            workflow.Id,
+            workflow.WorkflowKey,
+            workflow.WorkflowDefinitionId,
+            workflow.Definition?.Name,
+            workflow.Module,
+            workflow.EntityType,
+            workflow.EntityId,
+            workflow.CurrentStepId,
+            workflow.CurrentStep?.Code,
+            workflow.Title,
+            workflow.Status,
+            workflow.RequestedBy,
+            workflow.AssignedTo,
+            workflow.CreatedAt,
+            workflow.UpdatedAt,
+            workflow.DueAt,
+            workflow.CompletedAt,
+            workflow.History
+                .OrderByDescending(item => item.CreatedAt)
+                .Select(MapWorkflowHistory)
+                .ToList());
+    }
+
+    private static WorkflowHistoryDto MapWorkflowHistory(WorkflowHistory history)
+    {
+        return new WorkflowHistoryDto(
+            history.Id,
+            history.FromStatus,
+            history.ToStatus,
+            history.Action,
+            history.Actor,
+            history.Notes,
+            history.CreatedAt);
     }
 
     private static string StudentName(Student student) => $"{student.FirstName} {student.LastName}";

@@ -34,6 +34,10 @@ public static class SchoolPermissions
     public const string CommunicationsWrite = "communications.write";
     public const string NoticesRead = "notices.read";
     public const string NoticesWrite = "notices.write";
+    public const string WorkflowsRead = "workflows.read";
+    public const string WorkflowsWrite = "workflows.write";
+    public const string WorkflowsApprove = "workflows.approve";
+    public const string WorkflowsAssign = "workflows.assign";
     public const string ReportsRead = "reports.read";
     public const string StudentPortalRead = "student-portal.read";
     public const string StudentChatRead = "student-chat.read";
@@ -79,6 +83,10 @@ public static class SchoolPermissions
         new(CommunicationsWrite, "Communications Write", "Create and send school communications."),
         new(NoticesRead, "Notices Read", "View notices and events."),
         new(NoticesWrite, "Notices Write", "Create, publish, and archive notices and events."),
+        new(WorkflowsRead, "Workflows Read", "View workflow definitions, queues, status, and history."),
+        new(WorkflowsWrite, "Workflows Write", "Create workflow instances and move workflow status."),
+        new(WorkflowsApprove, "Workflows Approve", "Approve or reject workflow steps that require approval."),
+        new(WorkflowsAssign, "Workflows Assign", "Assign workflow instances to users or teams."),
         new(ReportsRead, "Reports Read", "View reports and analytics."),
         new(StudentPortalRead, "Student Portal Read", "Use the student-facing portal pages."),
         new(StudentChatRead, "Student Chat Read", "View student chat conversations and notifications."),

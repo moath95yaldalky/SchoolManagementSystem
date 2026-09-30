@@ -1,4 +1,20 @@
 services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: school-management-system-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KEYCLOAK_ADMIN:-admin}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:-admin}"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "${KEYCLOAK_HTTP_PORT:-8084}:8080"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./docker/keycloak:/opt/keycloak/data/import:ro
+
   redis:
     image: redis:7.4-alpine
     container_name: school-management-system-redis
@@ -28,7 +44,15 @@ services:
       ConnectionStrings__Redis: redis:6379
       Cache__ImageCacheMinutes: 360
       Grpc__StudentServiceAddress: http://student-service:8080
+      Keycloak__Enabled: "true"
+      Keycloak__Authority: http://localhost:${KEYCLOAK_HTTP_PORT:-8084}/realms/SchoolManagementSystem
+      Keycloak__MetadataAddress: http://keycloak:8080/realms/SchoolManagementSystem/.well-known/openid-configuration
+      Keycloak__ValidIssuer: http://localhost:${KEYCLOAK_HTTP_PORT:-8084}/realms/SchoolManagementSystem
+      Keycloak__ValidateAudience: "false"
+      Keycloak__Audience: school-api
     depends_on:
+      keycloak:
+        condition: service_started
       redis:
         condition: service_healthy
       student-service:
@@ -53,7 +77,15 @@ services:
       ConnectionStrings__SchoolLogConnection: Host=host.docker.internal;Port=5432;Database=SchoolManagementSystemLOGDB;Username=postgres;Password=postgres;Include Error Detail=true;Application Name=SchoolManagementSystem.StudentService.Log.Container;
       ConnectionStrings__Redis: redis:6379
       Cache__ImageCacheMinutes: 360
+      Keycloak__Enabled: "true"
+      Keycloak__Authority: http://localhost:${KEYCLOAK_HTTP_PORT:-8084}/realms/SchoolManagementSystem
+      Keycloak__MetadataAddress: http://keycloak:8080/realms/SchoolManagementSystem/.well-known/openid-configuration
+      Keycloak__ValidIssuer: http://localhost:${KEYCLOAK_HTTP_PORT:-8084}/realms/SchoolManagementSystem
+      Keycloak__ValidateAudience: "false"
+      Keycloak__Audience: school-api
     depends_on:
+      keycloak:
+        condition: service_started
       redis:
         condition: service_healthy
     extra_hosts:
@@ -68,12 +100,17 @@ services:
       dockerfile: Dockerfile.Web
       args:
         VITE_API_BASE_URL: "${API_PUBLIC_URL:-http://localhost:8081}"
+        VITE_AUTH_PROVIDER: "${VITE_AUTH_PROVIDER:-keycloak}"
+        VITE_KEYCLOAK_AUTHORITY: "http://localhost:${KEYCLOAK_HTTP_PORT:-8084}/realms/SchoolManagementSystem"
+        VITE_KEYCLOAK_CLIENT_ID: "${VITE_KEYCLOAK_CLIENT_ID:-school-web}"
     image: school-management-system-web:latest
     container_name: school-management-system-web
     depends_on:
       - api
+      - keycloak
     ports:
       - "${WEB_HTTP_PORT:-8080}:80"
 
 volumes:
+  keycloak-data:
   redis-data:

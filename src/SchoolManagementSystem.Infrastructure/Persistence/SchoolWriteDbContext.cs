@@ -50,6 +50,11 @@ public sealed class SchoolWriteDbContext(DbContextOptions<SchoolWriteDbContext> 
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
     public DbSet<EducationActivity> EducationActivities => Set<EducationActivity>();
+    public DbSet<WorkflowDefinition> WorkflowDefinitions => Set<WorkflowDefinition>();
+    public DbSet<WorkflowStep> WorkflowSteps => Set<WorkflowStep>();
+    public DbSet<WorkflowTransition> WorkflowTransitions => Set<WorkflowTransition>();
+    public DbSet<WorkflowInstance> WorkflowInstances => Set<WorkflowInstance>();
+    public DbSet<WorkflowHistory> WorkflowHistory => Set<WorkflowHistory>();
     public DbSet<EducationRole> EducationRoles => Set<EducationRole>();
     public DbSet<EducationUser> EducationUsers => Set<EducationUser>();
 
@@ -941,6 +946,116 @@ public sealed class SchoolWriteDbContext(DbContextOptions<SchoolWriteDbContext> 
             entity.Property(item => item.Title).HasColumnName("title").HasMaxLength(200).IsRequired();
             entity.Property(item => item.Details).HasColumnName("details").HasMaxLength(1000);
             entity.Property(item => item.CreatedAt).HasColumnName("created_at").HasPrecision(0).IsRequired();
+        });
+
+        builder.Entity<WorkflowDefinition>(entity =>
+        {
+            entity.ToTable("Workflow_Definition");
+            entity.HasKey(item => item.Id);
+            entity.HasIndex(item => item.Key).IsUnique();
+            entity.HasIndex(item => new { item.Module, item.EntityType });
+            entity.Property(item => item.Id).HasColumnName("id");
+            entity.Property(item => item.Key).HasColumnName("workflow_key").HasMaxLength(120).IsRequired();
+            entity.Property(item => item.Name).HasColumnName("name").HasMaxLength(120).IsRequired();
+            entity.Property(item => item.Module).HasColumnName("module").HasMaxLength(80).IsRequired();
+            entity.Property(item => item.EntityType).HasColumnName("entity_type").HasMaxLength(120).IsRequired();
+            entity.Property(item => item.Description).HasColumnName("description").HasMaxLength(500);
+            entity.Property(item => item.IsActive).HasColumnName("is_active").IsRequired();
+            entity.Property(item => item.CreatedAt).HasColumnName("created_at").HasPrecision(0).IsRequired();
+        });
+
+        builder.Entity<WorkflowStep>(entity =>
+        {
+            entity.ToTable("Workflow_Step");
+            entity.HasKey(item => item.Id);
+            entity.HasIndex(item => new { item.WorkflowDefinitionId, item.Code }).IsUnique();
+            entity.Property(item => item.Id).HasColumnName("id");
+            entity.Property(item => item.WorkflowDefinitionId).HasColumnName("workflow_definition_id").IsRequired();
+            entity.Property(item => item.Code).HasColumnName("code").HasMaxLength(60).IsRequired();
+            entity.Property(item => item.Name).HasColumnName("name").HasMaxLength(120).IsRequired();
+            entity.Property(item => item.SortOrder).HasColumnName("sort_order").IsRequired();
+            entity.Property(item => item.IsStart).HasColumnName("is_start").IsRequired();
+            entity.Property(item => item.IsTerminal).HasColumnName("is_terminal").IsRequired();
+            entity.Property(item => item.RequiredPermission).HasColumnName("required_permission").HasMaxLength(160);
+            entity.HasOne(item => item.Definition)
+                .WithMany(item => item.Steps)
+                .HasForeignKey(item => item.WorkflowDefinitionId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<WorkflowTransition>(entity =>
+        {
+            entity.ToTable("Workflow_Transition");
+            entity.HasKey(item => item.Id);
+            entity.HasIndex(item => new { item.WorkflowDefinitionId, item.FromStepId, item.Action });
+            entity.Property(item => item.Id).HasColumnName("id");
+            entity.Property(item => item.WorkflowDefinitionId).HasColumnName("workflow_definition_id").IsRequired();
+            entity.Property(item => item.FromStepId).HasColumnName("from_step_id").IsRequired();
+            entity.Property(item => item.ToStepId).HasColumnName("to_step_id").IsRequired();
+            entity.Property(item => item.Action).HasColumnName("action").HasMaxLength(80).IsRequired();
+            entity.Property(item => item.RequiredPermission).HasColumnName("required_permission").HasMaxLength(160);
+            entity.HasOne(item => item.Definition)
+                .WithMany(item => item.Transitions)
+                .HasForeignKey(item => item.WorkflowDefinitionId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(item => item.FromStep)
+                .WithMany(item => item.OutgoingTransitions)
+                .HasForeignKey(item => item.FromStepId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(item => item.ToStep)
+                .WithMany(item => item.IncomingTransitions)
+                .HasForeignKey(item => item.ToStepId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<WorkflowInstance>(entity =>
+        {
+            entity.ToTable("Workflow_Instance");
+            entity.HasKey(item => item.Id);
+            entity.HasIndex(item => item.WorkflowKey).IsUnique();
+            entity.HasIndex(item => new { item.Module, item.Status, item.UpdatedAt });
+            entity.Property(item => item.Id).HasColumnName("id");
+            entity.Property(item => item.WorkflowDefinitionId).HasColumnName("workflow_definition_id");
+            entity.Property(item => item.WorkflowKey).HasColumnName("workflow_key").HasMaxLength(180).IsRequired();
+            entity.Property(item => item.Module).HasColumnName("module").HasMaxLength(80).IsRequired();
+            entity.Property(item => item.EntityType).HasColumnName("entity_type").HasMaxLength(120).IsRequired();
+            entity.Property(item => item.EntityId).HasColumnName("entity_id");
+            entity.Property(item => item.CurrentStepId).HasColumnName("current_step_id");
+            entity.Property(item => item.Title).HasColumnName("title").HasMaxLength(200).IsRequired();
+            entity.Property(item => item.Status).HasColumnName("status").HasMaxLength(80).IsRequired();
+            entity.Property(item => item.RequestedBy).HasColumnName("requested_by").HasMaxLength(150);
+            entity.Property(item => item.AssignedTo).HasColumnName("assigned_to").HasMaxLength(150);
+            entity.Property(item => item.CreatedAt).HasColumnName("created_at").HasPrecision(0).IsRequired();
+            entity.Property(item => item.UpdatedAt).HasColumnName("updated_at").HasPrecision(0).IsRequired();
+            entity.Property(item => item.DueAt).HasColumnName("due_at").HasPrecision(0);
+            entity.Property(item => item.CompletedAt).HasColumnName("completed_at").HasPrecision(0);
+            entity.HasOne(item => item.Definition)
+                .WithMany(item => item.Instances)
+                .HasForeignKey(item => item.WorkflowDefinitionId)
+                .OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(item => item.CurrentStep)
+                .WithMany(item => item.Instances)
+                .HasForeignKey(item => item.CurrentStepId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<WorkflowHistory>(entity =>
+        {
+            entity.ToTable("Workflow_History");
+            entity.HasKey(item => item.Id);
+            entity.HasIndex(item => new { item.WorkflowInstanceId, item.CreatedAt });
+            entity.Property(item => item.Id).HasColumnName("id");
+            entity.Property(item => item.WorkflowInstanceId).HasColumnName("workflow_instance_id").IsRequired();
+            entity.Property(item => item.FromStatus).HasColumnName("from_status").HasMaxLength(80);
+            entity.Property(item => item.ToStatus).HasColumnName("to_status").HasMaxLength(80).IsRequired();
+            entity.Property(item => item.Action).HasColumnName("action").HasMaxLength(80).IsRequired();
+            entity.Property(item => item.Actor).HasColumnName("actor").HasMaxLength(150);
+            entity.Property(item => item.Notes).HasColumnName("notes").HasMaxLength(1000);
+            entity.Property(item => item.CreatedAt).HasColumnName("created_at").HasPrecision(0).IsRequired();
+            entity.HasOne(item => item.Instance)
+                .WithMany(item => item.History)
+                .HasForeignKey(item => item.WorkflowInstanceId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<EducationRole>(entity =>

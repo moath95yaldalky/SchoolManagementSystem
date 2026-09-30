@@ -164,6 +164,7 @@ const emptyReferenceData: EducationReferenceDataDto = {
   procurementRequests: [],
   purchaseOrders: [],
   purchaseOrderItems: [],
+  workflows: [],
   activities: [],
 };
 

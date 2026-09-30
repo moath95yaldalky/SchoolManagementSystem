@@ -28,6 +28,10 @@ public static class SchoolRolePermissions
                 SchoolPermissions.CommunicationsWrite,
                 SchoolPermissions.NoticesRead,
                 SchoolPermissions.NoticesWrite,
+                SchoolPermissions.WorkflowsRead,
+                SchoolPermissions.WorkflowsWrite,
+                SchoolPermissions.WorkflowsApprove,
+                SchoolPermissions.WorkflowsAssign,
                 SchoolPermissions.ReportsRead,
                 SchoolPermissions.StudentChatRead,
                 SchoolPermissions.StudentChatWrite
@@ -45,6 +49,9 @@ public static class SchoolRolePermissions
                 SchoolPermissions.AssignmentsWrite,
                 SchoolPermissions.CommunicationsRead,
                 SchoolPermissions.NoticesRead,
+                SchoolPermissions.WorkflowsRead,
+                SchoolPermissions.WorkflowsWrite,
+                SchoolPermissions.WorkflowsAssign,
                 SchoolPermissions.ReportsRead,
                 SchoolPermissions.StudentChatRead,
                 SchoolPermissions.StudentChatWrite
@@ -75,6 +82,9 @@ public static class SchoolRolePermissions
                 SchoolPermissions.FeesWrite,
                 SchoolPermissions.ProcurementRead,
                 SchoolPermissions.ProcurementWrite,
+                SchoolPermissions.WorkflowsRead,
+                SchoolPermissions.WorkflowsWrite,
+                SchoolPermissions.WorkflowsApprove,
                 SchoolPermissions.ReportsRead
             ],
             [SchoolRoles.Librarian] =
@@ -85,6 +95,8 @@ public static class SchoolRolePermissions
                 SchoolPermissions.LibraryWrite,
                 SchoolPermissions.AssetsRead,
                 SchoolPermissions.ProcurementRead,
+                SchoolPermissions.WorkflowsRead,
+                SchoolPermissions.WorkflowsWrite,
                 SchoolPermissions.ReportsRead
             ],
             [SchoolRoles.TransportIncharge] =
@@ -97,6 +109,8 @@ public static class SchoolRolePermissions
                 SchoolPermissions.ProcurementRead,
                 SchoolPermissions.CommunicationsRead,
                 SchoolPermissions.CommunicationsWrite,
+                SchoolPermissions.WorkflowsRead,
+                SchoolPermissions.WorkflowsWrite,
                 SchoolPermissions.ReportsRead
             ],
             [SchoolRoles.Auditor] =
@@ -116,7 +130,34 @@ public static class SchoolRolePermissions
                 SchoolPermissions.TransportRead,
                 SchoolPermissions.CommunicationsRead,
                 SchoolPermissions.NoticesRead,
+                SchoolPermissions.WorkflowsRead,
                 SchoolPermissions.ReportsRead,
+                SchoolPermissions.TelemetryRead,
+                SchoolPermissions.UsersRead,
+                SchoolPermissions.RolesRead
+            ],
+            [SchoolRoles.ReadOnly] =
+            [
+                SchoolPermissions.OperationsRead,
+                SchoolPermissions.AdmissionsRead,
+                SchoolPermissions.StudentsRead,
+                SchoolPermissions.AcademicRead,
+                SchoolPermissions.AttendanceRead,
+                SchoolPermissions.ExaminationsRead,
+                SchoolPermissions.FeesRead,
+                SchoolPermissions.StaffRead,
+                SchoolPermissions.LibraryRead,
+                SchoolPermissions.AssetsRead,
+                SchoolPermissions.AssignmentsRead,
+                SchoolPermissions.ProcurementRead,
+                SchoolPermissions.TransportRead,
+                SchoolPermissions.CommunicationsRead,
+                SchoolPermissions.NoticesRead,
+                SchoolPermissions.WorkflowsRead,
+                SchoolPermissions.ReportsRead,
+                SchoolPermissions.StudentPortalRead,
+                SchoolPermissions.StudentChatRead,
+                SchoolPermissions.SettingsRead,
                 SchoolPermissions.TelemetryRead,
                 SchoolPermissions.UsersRead,
                 SchoolPermissions.RolesRead

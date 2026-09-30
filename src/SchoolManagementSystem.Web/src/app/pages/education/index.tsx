@@ -282,6 +282,7 @@ const emptyReferenceData: EducationReferenceDataDto = {
   procurementRequests: [],
   purchaseOrders: [],
   purchaseOrderItems: [],
+  workflows: [],
   activities: [],
 };
 
@@ -5539,6 +5540,7 @@ function ReportsTab({
   const pendingAdmissions = data.admissionApplications.filter((item) => item.status !== "Accepted").length;
   const dueFees = data.fees.filter((item) => item.status !== "Paid").length;
   const openLoans = data.libraryLoans.filter((item) => item.status !== "Returned").length;
+  const openWorkflows = data.workflows.filter((item) => !item.completedAt).length;
 
   return (
     <div className="space-y-4">
@@ -5561,7 +5563,35 @@ function ReportsTab({
           ["Transport Management", data.transportRoutes.length.toString(), `${data.transportAssignments.length} assignments`],
           ["Communication", data.communicationMessages.length.toString(), "Email/SMS queue"],
           ["Notice & Event Management", data.noticeEvents.length.toString(), "Published notices"],
+          ["Workflow", data.workflows.length.toString(), `${openWorkflows} open`],
         ]}
+      />
+      <SimpleTable
+        title="Workflow Queue"
+        isLoading={isLoading}
+        emptyText="No workflow instances found"
+        headers={["Updated", "Module", "Item", "Status", "Assigned To", "History"]}
+        rows={data.workflows.map((item) => [
+          formatDateTime(item.updatedAt),
+          item.module,
+          (
+            <span className="block min-w-0">
+              <span className="block truncate font-medium text-gray-900 dark:text-dark-50">
+                {item.title}
+              </span>
+              <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-dark-300">
+                {item.workflowDefinitionName ?? item.entityType}
+              </span>
+            </span>
+          ),
+          (
+            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${workflowStatusClass(item.status)}`}>
+              {item.status}
+            </span>
+          ),
+          item.assignedTo ?? item.requestedBy ?? "Unassigned",
+          item.history.length.toString(),
+        ])}
       />
       <SimpleTable
         title="Recent Education Activity"
@@ -5586,6 +5616,23 @@ function ReportsTab({
       />
     </div>
   );
+}
+
+function workflowStatusClass(status: string) {
+  const normalized = status.toLowerCase();
+  if (["accepted", "approved", "available", "completed", "paid", "returned", "sent"].some((item) => normalized.includes(item))) {
+    return "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300";
+  }
+
+  if (["rejected", "damaged", "overdue", "cancelled"].some((item) => normalized.includes(item))) {
+    return "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300";
+  }
+
+  if (["ordered", "maintenance", "submitted", "review", "late"].some((item) => normalized.includes(item))) {
+    return "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300";
+  }
+
+  return "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300";
 }
 
 function formatActivityTime(value: string) {

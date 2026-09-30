@@ -47,6 +47,11 @@ public sealed class SchoolReadDbContext(DbContextOptions<SchoolReadDbContext> op
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
     public DbSet<EducationActivity> EducationActivities => Set<EducationActivity>();
+    public DbSet<WorkflowDefinition> WorkflowDefinitions => Set<WorkflowDefinition>();
+    public DbSet<WorkflowStep> WorkflowSteps => Set<WorkflowStep>();
+    public DbSet<WorkflowTransition> WorkflowTransitions => Set<WorkflowTransition>();
+    public DbSet<WorkflowInstance> WorkflowInstances => Set<WorkflowInstance>();
+    public DbSet<WorkflowHistory> WorkflowHistory => Set<WorkflowHistory>();
     public DbSet<EducationRole> EducationRoles => Set<EducationRole>();
     public DbSet<EducationUser> EducationUsers => Set<EducationUser>();
 

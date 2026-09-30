@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
@@ -69,13 +70,16 @@ public sealed class IdentityService(
     public async Task<UserProfileDto?> GetProfileAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
         var userId = userManager.GetUserId(principal);
-        if (!Guid.TryParse(userId, out var id))
+        if (Guid.TryParse(userId, out var id))
         {
-            return null;
+            var user = await userManager.FindByIdAsync(id.ToString());
+            if (user is not null)
+            {
+                return await CreateProfileAsync(user);
+            }
         }
 
-        var user = await userManager.FindByIdAsync(id.ToString());
-        return user is null ? null : await CreateProfileAsync(user);
+        return CreateExternalProfile(principal);
     }
 
     private async Task<AuthResponse> CreateAuthResponseAsync(ApplicationUser user)
@@ -148,5 +152,67 @@ public sealed class IdentityService(
         }
 
         return permissions.OrderBy(permission => permission).ToArray();
+    }
+
+    private static UserProfileDto? CreateExternalProfile(ClaimsPrincipal principal)
+    {
+        var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (string.IsNullOrWhiteSpace(subject))
+        {
+            return null;
+        }
+
+        var externalSubject = subject!;
+        var emailClaim = principal.FindFirstValue(ClaimTypes.Email)
+            ?? principal.FindFirstValue(JwtRegisteredClaimNames.Email)
+            ?? principal.FindFirstValue("preferred_username");
+        var email = string.IsNullOrWhiteSpace(emailClaim) ? externalSubject : emailClaim!;
+
+        var displayName = principal.FindFirstValue(ClaimTypes.Name)
+            ?? principal.FindFirstValue("name")
+            ?? principal.FindFirstValue("preferred_username")
+            ?? email
+            ?? externalSubject;
+
+        var roles = principal.FindAll(ClaimTypes.Role)
+            .Select(claim => NormalizeKnownRole(claim.Value))
+            .Where(role => SchoolRoles.All.Contains(role, StringComparer.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(role => role)
+            .ToArray();
+
+        var permissions = principal.FindAll(SchoolPermissions.ClaimType)
+            .Select(claim => claim.Value)
+            .Concat(roles.SelectMany(SchoolRolePermissions.ForRole))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(permission => permission)
+            .ToArray();
+
+        return new UserProfileDto(
+            CreateStableGuid(externalSubject),
+            displayName,
+            email!,
+            roles,
+            permissions);
+    }
+
+    private static string NormalizeKnownRole(string role)
+    {
+        return SchoolRoles.All.FirstOrDefault(
+                knownRole => knownRole.Equals(role, StringComparison.OrdinalIgnoreCase))
+            ?? role;
+    }
+
+    private static Guid CreateStableGuid(string value)
+    {
+        if (Guid.TryParse(value, out var parsed))
+        {
+            return parsed;
+        }
+
+        var bytes = MD5.HashData(Encoding.UTF8.GetBytes(value));
+        return new Guid(bytes);
     }
 }

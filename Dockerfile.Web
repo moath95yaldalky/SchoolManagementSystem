@@ -6,7 +6,13 @@ RUN npm ci
 
 COPY src/SchoolManagementSystem.Web/ ./
 ARG VITE_API_BASE_URL=http://localhost:8081
+ARG VITE_AUTH_PROVIDER=local
+ARG VITE_KEYCLOAK_AUTHORITY=http://localhost:8084/realms/SchoolManagementSystem
+ARG VITE_KEYCLOAK_CLIENT_ID=school-web
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_AUTH_PROVIDER=$VITE_AUTH_PROVIDER
+ENV VITE_KEYCLOAK_AUTHORITY=$VITE_KEYCLOAK_AUTHORITY
+ENV VITE_KEYCLOAK_CLIENT_ID=$VITE_KEYCLOAK_CLIENT_ID
 
 RUN node ./node_modules/typescript/bin/tsc -b \
     && node ./node_modules/vite/bin/vite.js build

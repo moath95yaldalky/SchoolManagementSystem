@@ -35,6 +35,7 @@ public sealed record EducationReferenceDataDto(
     IReadOnlyCollection<ProcurementRequestDto> ProcurementRequests,
     IReadOnlyCollection<PurchaseOrderDto> PurchaseOrders,
     IReadOnlyCollection<PurchaseOrderItemDto> PurchaseOrderItems,
+    IReadOnlyCollection<WorkflowInstanceDto> Workflows,
     IReadOnlyCollection<EducationActivityDto> Activities);
 
 public sealed record EducationActivityDto(
@@ -45,6 +46,64 @@ public sealed record EducationActivityDto(
     int? EntityId,
     string Title,
     string? Details,
+    DateTimeOffset CreatedAt);
+
+public sealed record WorkflowDefinitionDto(
+    int Id,
+    string Key,
+    string Name,
+    string Module,
+    string EntityType,
+    string? Description,
+    bool IsActive,
+    IReadOnlyCollection<WorkflowStepDto> Steps,
+    IReadOnlyCollection<WorkflowTransitionDto> Transitions);
+
+public sealed record WorkflowStepDto(
+    int Id,
+    string Code,
+    string Name,
+    int SortOrder,
+    bool IsStart,
+    bool IsTerminal,
+    string? RequiredPermission);
+
+public sealed record WorkflowTransitionDto(
+    int Id,
+    int FromStepId,
+    string FromStepCode,
+    int ToStepId,
+    string ToStepCode,
+    string Action,
+    string? RequiredPermission);
+
+public sealed record WorkflowInstanceDto(
+    int Id,
+    string WorkflowKey,
+    int? WorkflowDefinitionId,
+    string? WorkflowDefinitionName,
+    string Module,
+    string EntityType,
+    int? EntityId,
+    int? CurrentStepId,
+    string? CurrentStepCode,
+    string Title,
+    string Status,
+    string? RequestedBy,
+    string? AssignedTo,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
+    DateTimeOffset? DueAt,
+    DateTimeOffset? CompletedAt,
+    IReadOnlyCollection<WorkflowHistoryDto> History);
+
+public sealed record WorkflowHistoryDto(
+    int Id,
+    string? FromStatus,
+    string ToStatus,
+    string Action,
+    string? Actor,
+    string? Notes,
     DateTimeOffset CreatedAt);
 
 public sealed record AcademicYearDto(int Id, string Name, DateOnly StartDate, DateOnly EndDate, bool IsCurrent);
@@ -715,4 +774,29 @@ public sealed class CreatePurchaseOrderItemRequest
     public string? ItemName { get; init; }
     public int Quantity { get; init; }
     public decimal UnitCost { get; init; }
+}
+
+public sealed class CreateWorkflowRequest
+{
+    public string? WorkflowDefinitionKey { get; init; }
+    public string? WorkflowKey { get; init; }
+    public string? Module { get; init; }
+    public string? EntityType { get; init; }
+    public int? EntityId { get; init; }
+    public string? Title { get; init; }
+    public string? Status { get; init; }
+    public string? RequestedBy { get; init; }
+    public string? AssignedTo { get; init; }
+    public DateTimeOffset? DueAt { get; init; }
+    public string? Notes { get; init; }
+}
+
+public sealed class TransitionWorkflowRequest
+{
+    public string? Action { get; init; }
+    public string? Status { get; init; }
+    public string? Actor { get; init; }
+    public string? AssignedTo { get; init; }
+    public DateTimeOffset? DueAt { get; init; }
+    public string? Notes { get; init; }
 }

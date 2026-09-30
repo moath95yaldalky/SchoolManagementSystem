@@ -14,6 +14,7 @@ public static class SchoolRoles
     public const string Librarian = "Librarian";
     public const string TransportIncharge = "Transport Incharge";
     public const string Auditor = "Auditor";
+    public const string ReadOnly = "Read-only";
 
     public static readonly string[] All =
     [
@@ -28,6 +29,7 @@ public static class SchoolRoles
         Accountant,
         Librarian,
         TransportIncharge,
-        Auditor
+        Auditor,
+        ReadOnly
     ];
 }

@@ -4,6 +4,7 @@ internal static class SchoolCacheKeys
 {
     public const string EducationReferenceData = "sms:reference:education:v1";
     public const string OperationsDashboard = "sms:dashboard:operations:v1";
+    public const string WorkflowInstances = "sms:workflow:instances:v1";
     public const string UserAdminUsers = "sms:rbac:users:v1";
     public const string UserAdminRoles = "sms:rbac:roles:v1";
     public const string UserAdminPermissionCatalog = "sms:rbac:permission-catalog:v1";

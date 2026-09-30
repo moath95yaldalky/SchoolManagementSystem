@@ -75,9 +75,55 @@ Default Docker endpoints:
 ```text
 http://localhost:8080          -> React frontend container
 http://localhost:8081/health   -> API container
+http://localhost:8084          -> Keycloak container
 ```
 
 The API container connects to the existing `postgres-local` container through `host.docker.internal:5432`.
+
+Keycloak runs as `school-management-system-keycloak` and imports the realm from `docker/keycloak/SchoolManagementSystem-realm.json`.
+
+Development Keycloak settings:
+
+```text
+Admin console: http://localhost:8084
+Admin user:    admin
+Admin pass:    admin
+Realm:         SchoolManagementSystem
+Web client:    school-web
+API client:    school-api
+```
+
+Seeded realm users:
+
+```text
+admin@school.local       Admin#2026!      Administrator, Super Admin
+teacher@school.local     Teacher#2026!    Teacher
+sara@school.local        Student#2026!    Student
+yousef@school.local      Student#2026!    Student
+accountant@school.local  Accountant#2026! Accountant
+librarian@school.local   Librarian#2026!  Librarian
+transport@school.local   Transport#2026!  Transport Incharge
+```
+
+To test Swagger/API with a Keycloak token:
+
+```powershell
+$tokenResponse = Invoke-RestMethod -Method Post -Uri "http://localhost:8084/realms/SchoolManagementSystem/protocol/openid-connect/token" -ContentType "application/x-www-form-urlencoded" -Body @{
+  grant_type = "password"
+  client_id = "school-web"
+  username = "admin@school.local"
+  password = "Admin#2026!"
+  scope = "openid profile email"
+}
+$token = $tokenResponse.access_token
+Invoke-RestMethod -Uri "http://localhost:8081/api/auth/me" -Headers @{ Authorization = "Bearer $token" }
+```
+
+In Swagger, click **Authorize** and enter:
+
+```text
+Bearer <access_token>
+```
 
 If IIS is stopped and ports 80/81 are free, run with IIS-style ports:
 

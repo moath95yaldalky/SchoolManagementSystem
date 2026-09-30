@@ -3,12 +3,24 @@ import { useEffect, useReducer, ReactNode } from "react";
 
 // Local Imports
 import axios from "@/utils/axios";
+import { IS_KEYCLOAK_AUTH_ENABLED } from "@/configs/auth";
+import { REDIRECT_URL_KEY } from "@/constants/app";
 import { AUTH_SESSION_EXPIRED_EVENT } from "@/utils/authEvents";
 import {
   getTokenExpirationTime,
   isTokenValid,
   setSession,
 } from "@/utils/jwt";
+import {
+  beginKeycloakSignIn,
+  checkKeycloakSession,
+  clearKeycloakUser,
+  completeKeycloakSignIn,
+  consumeKeycloakRedirectTo,
+  getKeycloakUser,
+  isKeycloakCallback,
+  keycloakLogout,
+} from "@/app/services/keycloakAuth";
 import { AuthProvider as AuthContext, AuthContextType } from "./context";
 import { User } from "@/@types/user";
 
@@ -107,6 +119,13 @@ const reducer = (
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
 
+  const loadProfileFromToken = async (authToken: string) => {
+    setSession(authToken);
+
+    const response = await axios.get<ApiUserProfile>("/api/auth/me");
+    return toUser(response.data);
+  };
+
   useEffect(() => {
     const handleSessionExpired = () => {
       setSession(null);
@@ -126,13 +145,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const init = async () => {
       try {
+        if (IS_KEYCLOAK_AUTH_ENABLED) {
+          if (isKeycloakCallback()) {
+            const keycloakUser = await completeKeycloakSignIn();
+            if (!keycloakUser.access_token) {
+              throw new Error("Keycloak did not return an access token.");
+            }
+
+            setSession(keycloakUser.access_token);
+            window.location.replace(consumeKeycloakRedirectTo());
+            return;
+          }
+
+          const keycloakUser = await getKeycloakUser();
+          const accessToken = keycloakUser?.access_token;
+
+          if (accessToken && isTokenValid(accessToken)) {
+            const user = await loadProfileFromToken(accessToken);
+
+            dispatch({
+              type: "INITIALIZE",
+              payload: {
+                isAuthenticated: true,
+                user,
+              },
+            });
+            return;
+          }
+
+          setSession(null);
+          dispatch({
+            type: "INITIALIZE",
+            payload: {
+              isAuthenticated: false,
+              user: null,
+            },
+          });
+          return;
+        }
+
         const authToken = window.localStorage.getItem("authToken");
 
         if (authToken && isTokenValid(authToken)) {
-          setSession(authToken);
-
-          const response = await axios.get<ApiUserProfile>("/api/auth/me");
-          const user = toUser(response.data);
+          const user = await loadProfileFromToken(authToken);
 
           dispatch({
             type: "INITIALIZE",
@@ -197,10 +252,70 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [state.isAuthenticated]);
 
+  useEffect(() => {
+    if (!IS_KEYCLOAK_AUTH_ENABLED || !state.isAuthenticated) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const endLocalSession = async () => {
+      setSession(null);
+
+      try {
+        await clearKeycloakUser();
+      } catch (err) {
+        console.error(err);
+      }
+
+      if (isCancelled) {
+        return;
+      }
+
+      dispatch({ type: "LOGOUT" });
+      window.location.assign("/login");
+    };
+
+    const verifyKeycloakSession = async () => {
+      const authToken = window.localStorage.getItem("authToken");
+
+      if (!authToken) {
+        await endLocalSession();
+        return;
+      }
+
+      const status = await checkKeycloakSession(authToken);
+
+      if (!isCancelled && status === "signed-out") {
+        await endLocalSession();
+      }
+    };
+
+    const sessionCheckTimer = window.setInterval(
+      verifyKeycloakSession,
+      15000,
+    );
+
+    verifyKeycloakSession();
+
+    return () => {
+      isCancelled = true;
+      window.clearInterval(sessionCheckTimer);
+    };
+  }, [state.isAuthenticated]);
+
   const login = async (credentials: { username: string; password: string }) => {
     dispatch({ type: "LOGIN_REQUEST" });
 
     try {
+      if (IS_KEYCLOAK_AUTH_ENABLED) {
+        const redirectTo = new URLSearchParams(window.location.search).get(
+          REDIRECT_URL_KEY,
+        );
+        await beginKeycloakSignIn(redirectTo ?? "/");
+        return;
+      }
+
       const response = await axios.post<ApiAuthResponse>(
         "/api/auth/login",
         credentials,
@@ -234,6 +349,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     setSession(null);
     dispatch({ type: "LOGOUT" });
+
+    if (IS_KEYCLOAK_AUTH_ENABLED) {
+      try {
+        await keycloakLogout();
+      } catch (err) {
+        console.error(err);
+        window.location.assign("/login");
+      }
+    }
   };
 
   if (!children) {

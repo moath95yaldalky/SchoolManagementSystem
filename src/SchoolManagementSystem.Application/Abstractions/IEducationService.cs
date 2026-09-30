@@ -48,4 +48,8 @@ public interface IEducationService
     Task<PurchaseOrderDto> CreatePurchaseOrderAsync(CreatePurchaseOrderRequest request, CancellationToken cancellationToken);
     Task<PurchaseOrderItemDto> CreatePurchaseOrderItemAsync(CreatePurchaseOrderItemRequest request, CancellationToken cancellationToken);
     Task<PaymentDto> SettleFeeAsync(int id, SettleFeeRequest request, CancellationToken cancellationToken);
+    Task<IReadOnlyCollection<WorkflowInstanceDto>> GetWorkflowInstancesAsync(CancellationToken cancellationToken);
+    Task<WorkflowInstanceDto> GetWorkflowInstanceAsync(int id, CancellationToken cancellationToken);
+    Task<WorkflowInstanceDto> CreateWorkflowAsync(CreateWorkflowRequest request, CancellationToken cancellationToken);
+    Task<WorkflowInstanceDto> TransitionWorkflowAsync(int id, TransitionWorkflowRequest request, CancellationToken cancellationToken);
 }

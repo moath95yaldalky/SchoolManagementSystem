@@ -32,6 +32,10 @@ public static class RbacPolicies
     public const string CommunicationWriters = "communications:write";
     public const string NoticeReaders = "notices:read";
     public const string NoticeWriters = "notices:write";
+    public const string WorkflowReaders = "workflows:read";
+    public const string WorkflowWriters = "workflows:write";
+    public const string WorkflowApprovers = "workflows:approve";
+    public const string WorkflowAssigners = "workflows:assign";
     public const string ReportReaders = "reports:read";
     public const string StudentPortalReaders = "student-portal:read";
     public const string StudentChatReaders = "student-chat:read";

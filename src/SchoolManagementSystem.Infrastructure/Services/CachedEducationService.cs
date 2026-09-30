@@ -236,6 +236,30 @@ internal sealed class CachedEducationService(
         return MutateAsync(token => inner.CreatePurchaseOrderItemAsync(request, token), cancellationToken);
     }
 
+    public Task<IReadOnlyCollection<WorkflowInstanceDto>> GetWorkflowInstancesAsync(CancellationToken cancellationToken)
+    {
+        return cache.GetOrCreateAsync(
+            SchoolCacheKeys.WorkflowInstances,
+            inner.GetWorkflowInstancesAsync,
+            ReferenceDataTtl,
+            cancellationToken);
+    }
+
+    public Task<WorkflowInstanceDto> GetWorkflowInstanceAsync(int id, CancellationToken cancellationToken)
+    {
+        return inner.GetWorkflowInstanceAsync(id, cancellationToken);
+    }
+
+    public Task<WorkflowInstanceDto> CreateWorkflowAsync(CreateWorkflowRequest request, CancellationToken cancellationToken)
+    {
+        return MutateAsync(token => inner.CreateWorkflowAsync(request, token), cancellationToken);
+    }
+
+    public Task<WorkflowInstanceDto> TransitionWorkflowAsync(int id, TransitionWorkflowRequest request, CancellationToken cancellationToken)
+    {
+        return MutateAsync(token => inner.TransitionWorkflowAsync(id, request, token), cancellationToken);
+    }
+
     private async Task<T> MutateAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken)
     {
         var result = await action(cancellationToken);
@@ -248,7 +272,8 @@ internal sealed class CachedEducationService(
         return cache.RemoveManyAsync(
             [
                 SchoolCacheKeys.EducationReferenceData,
-                SchoolCacheKeys.OperationsDashboard
+                SchoolCacheKeys.OperationsDashboard,
+                SchoolCacheKeys.WorkflowInstances
             ],
             cancellationToken);
     }

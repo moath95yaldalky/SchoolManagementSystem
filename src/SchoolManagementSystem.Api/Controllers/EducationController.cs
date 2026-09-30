@@ -332,6 +332,34 @@ public sealed class EducationController(
         return OkResult(() => educationService.UpdateNoticeStatusAsync(id, request, cancellationToken));
     }
 
+    [HttpGet("workflows")]
+    [Authorize(Policy = RbacPolicies.WorkflowReaders)]
+    public async Task<ActionResult<IReadOnlyCollection<WorkflowInstanceDto>>> GetWorkflows(CancellationToken cancellationToken)
+    {
+        return Ok(await educationService.GetWorkflowInstancesAsync(cancellationToken));
+    }
+
+    [HttpGet("workflows/{id:int}")]
+    [Authorize(Policy = RbacPolicies.WorkflowReaders)]
+    public Task<ActionResult<WorkflowInstanceDto>> GetWorkflow(int id, CancellationToken cancellationToken)
+    {
+        return OkResult(() => educationService.GetWorkflowInstanceAsync(id, cancellationToken));
+    }
+
+    [HttpPost("workflows")]
+    [Authorize(Policy = RbacPolicies.WorkflowWriters)]
+    public Task<ActionResult<WorkflowInstanceDto>> CreateWorkflow(CreateWorkflowRequest request, CancellationToken cancellationToken)
+    {
+        return CreatedResult(() => educationService.CreateWorkflowAsync(request, cancellationToken));
+    }
+
+    [HttpPatch("workflows/{id:int}/transition")]
+    [Authorize(Policy = RbacPolicies.WorkflowWriters)]
+    public Task<ActionResult<WorkflowInstanceDto>> TransitionWorkflow(int id, TransitionWorkflowRequest request, CancellationToken cancellationToken)
+    {
+        return OkResult(() => educationService.TransitionWorkflowAsync(id, request, cancellationToken));
+    }
+
     private async Task<ActionResult<T>> CreatedResult<T>(Func<Task<T>> action)
     {
         try

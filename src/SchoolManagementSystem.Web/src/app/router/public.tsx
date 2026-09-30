@@ -7,7 +7,14 @@ import { RouteObject } from "react-router";
  */
 const publicRoutes: RouteObject = {
   id: "public",
-  children: [],
+  children: [
+    {
+      path: "auth/callback",
+      lazy: async () => ({
+        Component: (await import("@/app/pages/Auth/Callback")).default,
+      }),
+    },
+  ],
 };
 
 export { publicRoutes };

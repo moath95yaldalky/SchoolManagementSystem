@@ -1,0 +1,823 @@
+﻿{
+    "realm":  "SchoolManagementSystem",
+    "displayName":  "School Management System",
+    "enabled":  true,
+    "registrationAllowed":  false,
+    "loginWithEmailAllowed":  true,
+    "duplicateEmailsAllowed":  false,
+    "resetPasswordAllowed":  true,
+    "rememberMe":  true,
+    "roles":  {
+                  "realm":  [
+                                {
+                                    "name":  "Administrator",
+                                    "description":  "Protected full system access role.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "system.admin",
+                                                                                         "operations.read",
+                                                                                         "admissions.read",
+                                                                                         "admissions.write",
+                                                                                         "students.read",
+                                                                                         "students.write",
+                                                                                         "academic.read",
+                                                                                         "academic.write",
+                                                                                         "attendance.read",
+                                                                                         "attendance.write",
+                                                                                         "examinations.read",
+                                                                                         "examinations.write",
+                                                                                         "fees.read",
+                                                                                         "fees.write",
+                                                                                         "staff.read",
+                                                                                         "staff.write",
+                                                                                         "library.read",
+                                                                                         "library.write",
+                                                                                         "assets.read",
+                                                                                         "assets.write",
+                                                                                         "assignments.read",
+                                                                                         "assignments.write",
+                                                                                         "procurement.read",
+                                                                                         "procurement.write",
+                                                                                         "transport.read",
+                                                                                         "transport.write",
+                                                                                         "communications.read",
+                                                                                         "communications.write",
+                                                                                         "notices.read",
+                                                                                         "notices.write",
+                                                                                         "workflows.read",
+                                                                                         "workflows.write",
+                                                                                         "workflows.approve",
+                                                                                         "workflows.assign",
+                                                                                         "reports.read",
+                                                                                         "student-portal.read",
+                                                                                         "student-chat.read",
+                                                                                         "student-chat.write",
+                                                                                         "settings.read",
+                                                                                         "settings.write",
+                                                                                         "telemetry.read",
+                                                                                         "users.read",
+                                                                                         "users.write",
+                                                                                         "roles.read",
+                                                                                         "roles.write",
+                                                                                         "permissions.assign"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Super Admin",
+                                    "description":  "Full system access for platform owners.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "system.admin",
+                                                                                         "operations.read",
+                                                                                         "admissions.read",
+                                                                                         "admissions.write",
+                                                                                         "students.read",
+                                                                                         "students.write",
+                                                                                         "academic.read",
+                                                                                         "academic.write",
+                                                                                         "attendance.read",
+                                                                                         "attendance.write",
+                                                                                         "examinations.read",
+                                                                                         "examinations.write",
+                                                                                         "fees.read",
+                                                                                         "fees.write",
+                                                                                         "staff.read",
+                                                                                         "staff.write",
+                                                                                         "library.read",
+                                                                                         "library.write",
+                                                                                         "assets.read",
+                                                                                         "assets.write",
+                                                                                         "assignments.read",
+                                                                                         "assignments.write",
+                                                                                         "procurement.read",
+                                                                                         "procurement.write",
+                                                                                         "transport.read",
+                                                                                         "transport.write",
+                                                                                         "communications.read",
+                                                                                         "communications.write",
+                                                                                         "notices.read",
+                                                                                         "notices.write",
+                                                                                         "workflows.read",
+                                                                                         "workflows.write",
+                                                                                         "workflows.approve",
+                                                                                         "workflows.assign",
+                                                                                         "reports.read",
+                                                                                         "student-portal.read",
+                                                                                         "student-chat.read",
+                                                                                         "student-chat.write",
+                                                                                         "settings.read",
+                                                                                         "settings.write",
+                                                                                         "telemetry.read",
+                                                                                         "users.read",
+                                                                                         "users.write",
+                                                                                         "roles.read",
+                                                                                         "roles.write",
+                                                                                         "permissions.assign"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Admin",
+                                    "description":  "School operations administration.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "system.admin",
+                                                                                         "operations.read",
+                                                                                         "admissions.read",
+                                                                                         "admissions.write",
+                                                                                         "students.read",
+                                                                                         "students.write",
+                                                                                         "academic.read",
+                                                                                         "academic.write",
+                                                                                         "attendance.read",
+                                                                                         "attendance.write",
+                                                                                         "examinations.read",
+                                                                                         "examinations.write",
+                                                                                         "fees.read",
+                                                                                         "fees.write",
+                                                                                         "staff.read",
+                                                                                         "staff.write",
+                                                                                         "library.read",
+                                                                                         "library.write",
+                                                                                         "assets.read",
+                                                                                         "assets.write",
+                                                                                         "assignments.read",
+                                                                                         "assignments.write",
+                                                                                         "procurement.read",
+                                                                                         "procurement.write",
+                                                                                         "transport.read",
+                                                                                         "transport.write",
+                                                                                         "communications.read",
+                                                                                         "communications.write",
+                                                                                         "notices.read",
+                                                                                         "notices.write",
+                                                                                         "workflows.read",
+                                                                                         "workflows.write",
+                                                                                         "workflows.approve",
+                                                                                         "workflows.assign",
+                                                                                         "reports.read",
+                                                                                         "student-portal.read",
+                                                                                         "student-chat.read",
+                                                                                         "student-chat.write",
+                                                                                         "settings.read",
+                                                                                         "settings.write",
+                                                                                         "telemetry.read",
+                                                                                         "users.read",
+                                                                                         "users.write",
+                                                                                         "roles.read",
+                                                                                         "roles.write",
+                                                                                         "permissions.assign"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Teacher",
+                                    "description":  "Manage classes, attendance, marks, and assignments.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "operations.read",
+                                                                                         "students.read",
+                                                                                         "academic.read",
+                                                                                         "attendance.read",
+                                                                                         "attendance.write",
+                                                                                         "examinations.read",
+                                                                                         "examinations.write",
+                                                                                         "assignments.read",
+                                                                                         "assignments.write",
+                                                                                         "communications.read",
+                                                                                         "notices.read",
+                                                                                         "workflows.read",
+                                                                                         "workflows.write",
+                                                                                         "workflows.assign",
+                                                                                         "reports.read",
+                                                                                         "student-chat.read",
+                                                                                         "student-chat.write"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Student",
+                                    "description":  "Student portal, chat, assignments, and results.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "student-portal.read",
+                                                                                         "student-chat.read",
+                                                                                         "student-chat.write"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Parent/Guardian",
+                                    "description":  "View student progress, fees, and communications.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "student-portal.read",
+                                                                                         "student-chat.read",
+                                                                                         "student-chat.write"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Guardian",
+                                    "description":  "View student portal and communication records.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "student-portal.read",
+                                                                                         "student-chat.read",
+                                                                                         "student-chat.write"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Accountant",
+                                    "description":  "Manage fees, payments, invoices, and reports.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "operations.read",
+                                                                                         "students.read",
+                                                                                         "fees.read",
+                                                                                         "fees.write",
+                                                                                         "procurement.read",
+                                                                                         "procurement.write",
+                                                                                         "workflows.read",
+                                                                                         "workflows.write",
+                                                                                         "workflows.approve",
+                                                                                         "reports.read"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Librarian",
+                                    "description":  "Manage books, loans, and library records.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "operations.read",
+                                                                                         "students.read",
+                                                                                         "library.read",
+                                                                                         "library.write",
+                                                                                         "assets.read",
+                                                                                         "procurement.read",
+                                                                                         "workflows.read",
+                                                                                         "workflows.write",
+                                                                                         "reports.read"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Transport Incharge",
+                                    "description":  "Manage transport routes, vehicles, drivers, and assignments.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "operations.read",
+                                                                                         "students.read",
+                                                                                         "transport.read",
+                                                                                         "transport.write",
+                                                                                         "assets.read",
+                                                                                         "procurement.read",
+                                                                                         "communications.read",
+                                                                                         "communications.write",
+                                                                                         "workflows.read",
+                                                                                         "workflows.write",
+                                                                                         "reports.read"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Auditor",
+                                    "description":  "Read-only access for operational review.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "operations.read",
+                                                                                         "admissions.read",
+                                                                                         "students.read",
+                                                                                         "academic.read",
+                                                                                         "attendance.read",
+                                                                                         "examinations.read",
+                                                                                         "fees.read",
+                                                                                         "staff.read",
+                                                                                         "library.read",
+                                                                                         "assets.read",
+                                                                                         "assignments.read",
+                                                                                         "procurement.read",
+                                                                                         "transport.read",
+                                                                                         "communications.read",
+                                                                                         "notices.read",
+                                                                                         "workflows.read",
+                                                                                         "reports.read",
+                                                                                         "telemetry.read",
+                                                                                         "users.read",
+                                                                                         "roles.read"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Registrar",
+                                    "description":  "Admissions, student records, and academic operations.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "operations.read",
+                                                                                         "admissions.read",
+                                                                                         "admissions.write",
+                                                                                         "students.read",
+                                                                                         "students.write",
+                                                                                         "academic.read",
+                                                                                         "academic.write",
+                                                                                         "attendance.read",
+                                                                                         "examinations.read",
+                                                                                         "fees.read",
+                                                                                         "assets.read",
+                                                                                         "assignments.read",
+                                                                                         "assignments.write",
+                                                                                         "procurement.read",
+                                                                                         "communications.read",
+                                                                                         "communications.write",
+                                                                                         "notices.read",
+                                                                                         "notices.write",
+                                                                                         "workflows.read",
+                                                                                         "workflows.write",
+                                                                                         "workflows.approve",
+                                                                                         "workflows.assign",
+                                                                                         "reports.read",
+                                                                                         "student-chat.read",
+                                                                                         "student-chat.write"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                },
+                                {
+                                    "name":  "Read-only",
+                                    "description":  "Application role for Read-only access.",
+                                    "composite":  true,
+                                    "composites":  {
+                                                       "client":  {
+                                                                      "school-api":  [
+                                                                                         "operations.read",
+                                                                                         "admissions.read",
+                                                                                         "students.read",
+                                                                                         "academic.read",
+                                                                                         "attendance.read",
+                                                                                         "examinations.read",
+                                                                                         "fees.read",
+                                                                                         "staff.read",
+                                                                                         "library.read",
+                                                                                         "assets.read",
+                                                                                         "assignments.read",
+                                                                                         "procurement.read",
+                                                                                         "transport.read",
+                                                                                         "communications.read",
+                                                                                         "notices.read",
+                                                                                         "workflows.read",
+                                                                                         "reports.read",
+                                                                                         "student-portal.read",
+                                                                                         "student-chat.read",
+                                                                                         "settings.read",
+                                                                                         "telemetry.read",
+                                                                                         "users.read",
+                                                                                         "roles.read"
+                                                                                     ]
+                                                                  }
+                                                   }
+                                }
+                            ],
+                  "client":  {
+                                 "school-api":  [
+                                                    {
+                                                        "name":  "system.admin",
+                                                        "description":  "System Administration: Full platform administration access."
+                                                    },
+                                                    {
+                                                        "name":  "operations.read",
+                                                        "description":  "Operations Read: View the school operations dashboard."
+                                                    },
+                                                    {
+                                                        "name":  "admissions.read",
+                                                        "description":  "Admissions Read: View admission applications."
+                                                    },
+                                                    {
+                                                        "name":  "admissions.write",
+                                                        "description":  "Admissions Write: Create and update admission applications."
+                                                    },
+                                                    {
+                                                        "name":  "students.read",
+                                                        "description":  "Students Read: View student records and student directory data."
+                                                    },
+                                                    {
+                                                        "name":  "students.write",
+                                                        "description":  "Students Write: Create, update, and link student records."
+                                                    },
+                                                    {
+                                                        "name":  "academic.read",
+                                                        "description":  "Academic Read: View academic years, rooms, classes, sections, and subjects."
+                                                    },
+                                                    {
+                                                        "name":  "academic.write",
+                                                        "description":  "Academic Write: Manage academic years, rooms, classes, sections, and subjects."
+                                                    },
+                                                    {
+                                                        "name":  "attendance.read",
+                                                        "description":  "Attendance Read: View attendance records."
+                                                    },
+                                                    {
+                                                        "name":  "attendance.write",
+                                                        "description":  "Attendance Write: Record and update attendance."
+                                                    },
+                                                    {
+                                                        "name":  "examinations.read",
+                                                        "description":  "Examinations Read: View exams, marks, and results."
+                                                    },
+                                                    {
+                                                        "name":  "examinations.write",
+                                                        "description":  "Examinations Write: Create exams and record marks."
+                                                    },
+                                                    {
+                                                        "name":  "fees.read",
+                                                        "description":  "Fees Read: View fees, fee types, and payments."
+                                                    },
+                                                    {
+                                                        "name":  "fees.write",
+                                                        "description":  "Fees Write: Create fees, record payments, and settle balances."
+                                                    },
+                                                    {
+                                                        "name":  "staff.read",
+                                                        "description":  "Staff Read: View staff and teacher assignments."
+                                                    },
+                                                    {
+                                                        "name":  "staff.write",
+                                                        "description":  "Staff Write: Manage staff and teacher assignments."
+                                                    },
+                                                    {
+                                                        "name":  "library.read",
+                                                        "description":  "Library Read: View books and library loans."
+                                                    },
+                                                    {
+                                                        "name":  "library.write",
+                                                        "description":  "Library Write: Manage books and library loans."
+                                                    },
+                                                    {
+                                                        "name":  "assets.read",
+                                                        "description":  "Assets Read: View school asset inventory, assignments, and maintenance."
+                                                    },
+                                                    {
+                                                        "name":  "assets.write",
+                                                        "description":  "Assets Write: Create and manage school assets, assignments, and maintenance."
+                                                    },
+                                                    {
+                                                        "name":  "assignments.read",
+                                                        "description":  "Assignments Read: View homework assignments and student submissions."
+                                                    },
+                                                    {
+                                                        "name":  "assignments.write",
+                                                        "description":  "Assignments Write: Create assignments and record student submissions."
+                                                    },
+                                                    {
+                                                        "name":  "procurement.read",
+                                                        "description":  "Procurement Read: View vendors, procurement requests, purchase orders, and order items."
+                                                    },
+                                                    {
+                                                        "name":  "procurement.write",
+                                                        "description":  "Procurement Write: Create vendors, procurement requests, purchase orders, and order items."
+                                                    },
+                                                    {
+                                                        "name":  "transport.read",
+                                                        "description":  "Transport Read: View routes and transport assignments."
+                                                    },
+                                                    {
+                                                        "name":  "transport.write",
+                                                        "description":  "Transport Write: Manage routes and transport assignments."
+                                                    },
+                                                    {
+                                                        "name":  "communications.read",
+                                                        "description":  "Communications Read: View school communications."
+                                                    },
+                                                    {
+                                                        "name":  "communications.write",
+                                                        "description":  "Communications Write: Create and send school communications."
+                                                    },
+                                                    {
+                                                        "name":  "notices.read",
+                                                        "description":  "Notices Read: View notices and events."
+                                                    },
+                                                    {
+                                                        "name":  "notices.write",
+                                                        "description":  "Notices Write: Create, publish, and archive notices and events."
+                                                    },
+                                                    {
+                                                        "name":  "workflows.read",
+                                                        "description":  "Workflows Read: View workflow definitions, queues, status, and history."
+                                                    },
+                                                    {
+                                                        "name":  "workflows.write",
+                                                        "description":  "Workflows Write: Create workflow instances and move workflow status."
+                                                    },
+                                                    {
+                                                        "name":  "workflows.approve",
+                                                        "description":  "Workflows Approve: Approve or reject workflow steps that require approval."
+                                                    },
+                                                    {
+                                                        "name":  "workflows.assign",
+                                                        "description":  "Workflows Assign: Assign workflow instances to users or teams."
+                                                    },
+                                                    {
+                                                        "name":  "reports.read",
+                                                        "description":  "Reports Read: View reports and analytics."
+                                                    },
+                                                    {
+                                                        "name":  "student-portal.read",
+                                                        "description":  "Student Portal Read: Use the student-facing portal pages."
+                                                    },
+                                                    {
+                                                        "name":  "student-chat.read",
+                                                        "description":  "Student Chat Read: View student chat conversations and notifications."
+                                                    },
+                                                    {
+                                                        "name":  "student-chat.write",
+                                                        "description":  "Student Chat Write: Send student chat messages and attachments."
+                                                    },
+                                                    {
+                                                        "name":  "settings.read",
+                                                        "description":  "Settings Read: View application settings."
+                                                    },
+                                                    {
+                                                        "name":  "settings.write",
+                                                        "description":  "Settings Write: Update application settings."
+                                                    },
+                                                    {
+                                                        "name":  "telemetry.read",
+                                                        "description":  "Telemetry Read: View logs and telemetry events."
+                                                    },
+                                                    {
+                                                        "name":  "users.read",
+                                                        "description":  "Users Read: View application users."
+                                                    },
+                                                    {
+                                                        "name":  "users.write",
+                                                        "description":  "Users Write: Create, update, and delete application users."
+                                                    },
+                                                    {
+                                                        "name":  "roles.read",
+                                                        "description":  "Roles Read: View roles and their permissions."
+                                                    },
+                                                    {
+                                                        "name":  "roles.write",
+                                                        "description":  "Roles Write: Create, update, and delete roles."
+                                                    },
+                                                    {
+                                                        "name":  "permissions.assign",
+                                                        "description":  "Permissions Assign: Assign permissions to roles."
+                                                    },
+                                                    {
+                                                        "name":  "Read-only",
+                                                        "description":  "Application authorization role for Read-only access.",
+                                                        "composite":  true,
+                                                        "composites":  {
+                                                                           "client":  {
+                                                                                          "school-api":  [
+                                                                                                             "operations.read",
+                                                                                                             "admissions.read",
+                                                                                                             "students.read",
+                                                                                                             "academic.read",
+                                                                                                             "attendance.read",
+                                                                                                             "examinations.read",
+                                                                                                             "fees.read",
+                                                                                                             "staff.read",
+                                                                                                             "library.read",
+                                                                                                             "assets.read",
+                                                                                                             "assignments.read",
+                                                                                                             "procurement.read",
+                                                                                                             "transport.read",
+                                                                                                             "communications.read",
+                                                                                                             "notices.read",
+                                                                                                             "workflows.read",
+                                                                                                             "reports.read",
+                                                                                                             "student-portal.read",
+                                                                                                             "student-chat.read",
+                                                                                                             "settings.read",
+                                                                                                             "telemetry.read",
+                                                                                                             "users.read",
+                                                                                                             "roles.read"
+                                                                                                         ]
+                                                                                      }
+                                                                       }
+                                                    }
+                                                ]
+                             }
+              },
+    "clients":  [
+                    {
+                        "clientId":  "school-web",
+                        "name":  "School Management Web",
+                        "description":  "React Tailux frontend client.",
+                        "enabled":  true,
+                        "protocol":  "openid-connect",
+                        "publicClient":  true,
+                        "standardFlowEnabled":  true,
+                        "directAccessGrantsEnabled":  true,
+                        "implicitFlowEnabled":  false,
+                        "serviceAccountsEnabled":  false,
+                        "frontchannelLogout":  true,
+                        "redirectUris":  [
+                                             "http://localhost/*",
+                                             "http://localhost:8080/*",
+                                             "http://localhost:5173/*",
+                                             "http://localhost:5174/*",
+                                             "http://localhost:5175/*",
+                                             "http://localhost:5176/*",
+                                             "http://localhost:5177/*",
+                                             "http://localhost:5178/*",
+                                             "http://localhost:5179/*"
+                                         ],
+                        "webOrigins":  [
+                                           "http://localhost",
+                                           "http://localhost:8080",
+                                           "http://localhost:5173",
+                                           "http://localhost:5174",
+                                           "http://localhost:5175",
+                                           "http://localhost:5176",
+                                           "http://localhost:5177",
+                                           "http://localhost:5178",
+                                           "http://localhost:5179"
+                                       ],
+                        "attributes":  {
+                                           "pkce.code.challenge.method":  "S256",
+                                           "post.logout.redirect.uris":  "+"
+                                       }
+                    },
+                    {
+                        "clientId":  "school-api",
+                        "name":  "School Management API",
+                        "description":  ".NET backend-for-frontend API resource.",
+                        "enabled":  true,
+                        "protocol":  "openid-connect",
+                        "bearerOnly":  true,
+                        "publicClient":  false,
+                        "standardFlowEnabled":  false,
+                        "directAccessGrantsEnabled":  false,
+                        "serviceAccountsEnabled":  false
+                    }
+                ],
+    "users":  [
+                  {
+                      "username":  "admin@school.local",
+                      "email":  "admin@school.local",
+                      "firstName":  "School",
+                      "lastName":  "Administrator",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "realmRoles":  [
+                                         "Administrator",
+                                         "Super Admin"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Admin#2026!",
+                                              "temporary":  false
+                                          }
+                                      ]
+                  },
+                  {
+                      "username":  "teacher@school.local",
+                      "email":  "teacher@school.local",
+                      "firstName":  "Teacher",
+                      "lastName":  "User",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "realmRoles":  [
+                                         "Teacher"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Teacher#2026!",
+                                              "temporary":  false
+                                          }
+                                      ]
+                  },
+                  {
+                      "username":  "sara@school.local",
+                      "email":  "sara@school.local",
+                      "firstName":  "Sara",
+                      "lastName":  "Mansour",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "realmRoles":  [
+                                         "Student"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Student#2026!",
+                                              "temporary":  false
+                                          }
+                                      ]
+                  },
+                  {
+                      "username":  "yousef@school.local",
+                      "email":  "yousef@school.local",
+                      "firstName":  "Yousef",
+                      "lastName":  "Nasser",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "realmRoles":  [
+                                         "Student"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Student#2026!",
+                                              "temporary":  false
+                                          }
+                                      ]
+                  },
+                  {
+                      "username":  "accountant@school.local",
+                      "email":  "accountant@school.local",
+                      "firstName":  "Accountant",
+                      "lastName":  "User",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "realmRoles":  [
+                                         "Accountant"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Accountant#2026!",
+                                              "temporary":  false
+                                          }
+                                      ]
+                  },
+                  {
+                      "username":  "librarian@school.local",
+                      "email":  "librarian@school.local",
+                      "firstName":  "Librarian",
+                      "lastName":  "User",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "realmRoles":  [
+                                         "Librarian"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Librarian#2026!",
+                                              "temporary":  false
+                                          }
+                                      ]
+                  },
+                  {
+                      "username":  "transport@school.local",
+                      "email":  "transport@school.local",
+                      "firstName":  "Transport",
+                      "lastName":  "Incharge",
+                      "enabled":  true,
+                      "emailVerified":  true,
+                      "realmRoles":  [
+                                         "Transport Incharge"
+                                     ],
+                      "credentials":  [
+                                          {
+                                              "type":  "password",
+                                              "value":  "Transport#2026!",
+                                              "temporary":  false
+                                          }
+                                      ]
+                  }
+              ]
+}
